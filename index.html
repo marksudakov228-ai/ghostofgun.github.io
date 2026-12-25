@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Shadow Duel</title>
+  <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="theme-color" content="#09090b">
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="coin-badge">🪙 <span id="coin-count">100</span></div>
+    <button class="icon-btn" onclick="openSettings()">⚙ Настройки</button>
+  </div>
+
+  <!-- Главное меню -->
+  <div id="menu-screen" class="screen active">
+    <h1>Shadow Duel</h1>
+    <div class="subtitle">АКТ I: ВОЗВРАЩЕНИЕ</div>
+    <button class="btn" onclick="startStory()">Сюжет: Акт 1</button>
+    <button class="btn btn-secondary" onclick="showScreen('map-screen')">Карта города</button>
+    <button class="btn btn-secondary" onclick="showScreen('armory-screen')">Оружейная</button>
+  </div>
+
+  <!-- Карта города -->
+  <div id="map-screen" class="screen">
+    <h2>Карта города</h2>
+    <div class="city-map">
+      <div class="city-grid"></div>
+      <div class="map-pin" style="top: 25%; left: 28%;" onclick="startMatch('training')"><h4>⛩ Додзё</h4><span>Тренировка</span></div>
+      <div class="map-pin" style="top: 52%; left: 68%;" onclick="startMatch('tournament')"><h4>⚔ Турнир</h4><span>Награда: 50 🪙</span></div>
+      <div class="map-pin" style="top: 76%; left: 34%;" onclick="showScreen('armory-screen')"><h4>⚒ Кузница</h4><span>Оружие</span></div>
+      <div class="map-pin" style="top: 22%; left: 74%; border-color: #ffcc00;" onclick="startMatch('boss')"><h4>👹 Врата Теней</h4><span>Хранитель • 150 🪙</span></div>
+    </div>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">В меню</button>
+  </div>
+
+  <!-- Оружейная -->
+  <div id="armory-screen" class="screen">
+    <h2>Оружейная</h2>
+    <div class="card-grid" id="weapon-list"></div>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Назад</button>
+  </div>
+
+  <!-- Настройки -->
+  <div id="settings-screen" class="screen">
+    <h2>Настройки</h2>
+    <div class="settings-box">
+      <div class="setting-row">
+        <label><span>Громкость музыки</span><span id="mus-val">80%</span></label>
+        <input type="range" id="mus-slider" min="0" max="100" value="80" oninput="updateVolumes()">
+      </div>
+      <div class="setting-row">
+        <label><span>Громкость голоса и ударов</span><span id="sfx-val">100%</span></label>
+        <input type="range" id="sfx-slider" min="0" max="100" value="100" oninput="updateVolumes()">
+      </div>
+      <div class="setting-row">
+        <label><span>Тип управления</span></label>
+        <div class="diff-row">
+          <button class="diff-btn selected" id="mode-arrows" onclick="setControlMode('arrows')">Стрелки</button>
+          <button class="diff-btn" id="mode-stick" onclick="setControlMode('stick')">Стик</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label><span>Сложность противников</span></label>
+        <div class="diff-row">
+          <button class="diff-btn" onclick="setDiff('easy', this)">Легко</button>
+          <button class="diff-btn selected" onclick="setDiff('normal', this)">Норма</button>
+          <button class="diff-btn" onclick="setDiff('hard', this)">Безумие</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" onclick="closeSettings()">Готово</button>
+  </div>
+
+  <!-- Сюжетные диалоги -->
+  <div id="story-screen" class="screen">
+    <div class="dialog-box">
+      <div class="dialog-header">
+        <div id="story-portrait" class="portrait hero"></div>
+        <div id="speaker-name" class="speaker-name">Тень</div>
+      </div>
+      <div id="dialog-text" class="dialog-text">...</div>
+      <button class="btn" style="width:100%; margin:0;" onclick="nextDialog()">Продолжить</button>
+    </div>
+  </div>
+
+  <!-- Экран боя -->
+  <div id="fight-screen" class="screen">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+      <div class="fighter-hud">
+        <div id="hud-p-portrait" class="portrait hero"></div>
+        <div class="bar-col">
+          <div class="fighter-label"><span>ТЕНЬ</span><span id="p-hp-txt">100</span></div>
+          <div class="hp-bg"><div id="p-hp" class="hp-fill"></div></div>
+          <div class="round-dots" id="p-dots"><div class="dot"></div><div class="dot"></div></div>
+        </div>
+      </div>
+      <div class="timer-box" id="timer">90</div>
+      <div class="fighter-hud enemy">
+        <div id="hud-e-portrait" class="portrait boss"></div>
+        <div class="bar-col">
+          <div class="fighter-label"><span id="e-name">ВРАГ</span><span id="e-hp-txt">100</span></div>
+          <div class="hp-bg"><div id="e-hp" class="hp-fill"></div></div>
+          <div class="round-dots" id="e-dots" style="justify-content:flex-end;"><div class="dot"></div><div class="dot"></div></div>
+        </div>
+      </div>
+    </div>
+    <div id="banner">РАУНД 1</div>
+    <div class="controls">
+      <div class="ctrl-group" id="arrows-group">
+        <div class="ctrl-btn" id="btn-left">◀</div>
+        <div class="ctrl-btn" id="btn-right">▶</div>
+      </div>
+      <div class="ctrl-group" id="stick-group" style="display: none;">
+        <div class="joystick-base" id="joystick">
+          <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-btn" id="btn-block">🛡</div>
+        <div class="ctrl-btn atk" id="btn-punch">👊</div>
+        <div class="ctrl-btn atk" id="btn-kick">🦶</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
